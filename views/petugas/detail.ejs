@@ -1,0 +1,114 @@
+<%- include('../partials/petugas-header', { pageTitle: 'Detail Pengajuan' }) %>
+
+<div class="breadcrumb">Ruang Petugas / Detail Pengajuan</div>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Detail pengajuan</h1>
+    <p class="page-subtitle">Tinjau kondisi dan perbarui pendampingan siswa.</p>
+  </div>
+</div>
+
+
+<!-- Kartu Identitas Siswa -->
+<div class="card" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px;">
+  <div>
+    <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 4px;"><%= detail.nama %></h2>
+    <div style="font-size: 13px; color: #64748b; margin-bottom: 6px;">
+      <%= detail.username %> &middot; <%= detail.kelas || '-' %>
+    </div>
+    <div style="font-size: 12px; color: #94a3b8;">
+      #PD-2026-<%= String(detail.id).padStart(3, '0') %> &middot; Diperbarui <%= waktu.dateOnly %>
+    </div>
+  </div>
+  <span class="badge-status <%= detail.status %>"><%= labelMap.status[detail.status] %></span>
+</div>
+
+<form action="/petugas/pengajuan/<%= detail.id %>" method="POST">
+  <div class="detail-grid">
+    <!-- Panel Kiri: Kondisi Siswa -->
+    <div class="card">
+      <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 20px;">Kondisi siswa</h3>
+
+      <div class="info-item">
+        <div class="info-item-label">Alamat</div>
+        <div class="info-item-value"><%= detail.alamat %></div>
+      </div>
+
+      <div class="info-item">
+        <div class="info-item-label">Status tinggal</div>
+        <div class="info-item-value"><%= labelMap.status_tinggal[detail.status_tinggal] %></div>
+      </div>
+
+      <div class="info-item">
+        <div class="info-item-label">Kondisi hunian</div>
+        <div class="info-item-value"><%= labelMap.kondisi_hunian[detail.kondisi_hunian] %></div>
+      </div>
+
+      <div class="info-item">
+        <div class="info-item-label">Kondisi keluarga</div>
+        <div class="info-item-value"><%= labelMap.kondisi_keluarga[detail.kondisi_keluarga] %></div>
+      </div>
+
+      <div class="info-item" style="margin-bottom: 0;">
+        <div class="info-item-label">Kendala yang disampaikan siswa</div>
+        <div class="info-item-value">
+          <%= detail.kendala ? detail.kendala : 'Tidak ada kendala yang dicantumkan / siswa memilih tidak menjawab.' %>
+        </div>
+      </div>
+
+        <% if (detail.foto) { %>
+            <div class="info-item" style="margin-top: 20px; margin-bottom: 0;">
+                <div class="info-item-label">Foto pendukung</div>
+                <img src="/foto/<%= detail.id %>" alt="Foto pendukung dummy" style="max-width: 100%; max-height: 260px; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 6px;" />
+            </div>
+        <% } %>
+    </div>
+
+    <!-- Panel Kanan: Tindak Lanjut Petugas -->
+    <div>
+      <div class="card">
+        <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 4px;">Tindak lanjut</h3>
+        <p style="font-size: 12px; color: #64748b; margin-bottom: 18px;">
+          Perubahan akan tercatat pada audit log.
+        </p>
+
+        <div class="field-group">
+          <label for="status">Status pengajuan</label>
+          <select id="status" name="status" required>
+            <option value="belum_ditinjau" <%= detail.status === 'belum_ditinjau' ? 'selected' : '' %>>Belum Ditinjau</option>
+            <option value="perlu_komunikasi" <%= detail.status === 'perlu_komunikasi' ? 'selected' : '' %>>Perlu Komunikasi</option>
+            <option value="dirujuk_bk" <%= detail.status === 'dirujuk_bk' ? 'selected' : '' %>>Dirujuk BK</option>
+            <option value="dalam_pendampingan" <%= detail.status === 'dalam_pendampingan' ? 'selected' : '' %>>Dalam Pendampingan</option>
+            <option value="selesai" <%= detail.status === 'selesai' ? 'selected' : '' %>>Selesai</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="pesan_siswa">Pesan untuk siswa</label>
+          <textarea id="pesan_siswa" name="pesan_siswa" rows="4" placeholder="Tulis pesan dukungan atau arahan pertemuan untuk siswa..."><%= detail.pesan_siswa || '' %></textarea>
+          <div style="font-size: 11.5px; color: #047878; margin-top: 6px;">
+            Terlihat oleh siswa di halaman status.
+          </div>
+        </div>
+
+        <div style="margin-top: 18px;">
+          <span class="tag-internal">Khusus Petugas</span>
+          <div class="field-group" style="margin-bottom: 0;">
+            <label for="catatan_internal">Catatan internal</label>
+            <textarea id="catatan_internal" name="catatan_internal" rows="4" placeholder="Catatan koordinasi internal antar petugas / guru BK..."><%= detail.catatan_internal || '' %></textarea>
+            <div style="font-size: 11.5px; color: #64748b; margin-top: 6px;">
+              Tidak ditampilkan kepada siswa.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a href="/petugas/pengajuan" class="btn-outline">Kembali ke daftar</a>
+        <button type="submit" class="btn-primary">Simpan perubahan</button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<%- include('../partials/siswa-footer') %>

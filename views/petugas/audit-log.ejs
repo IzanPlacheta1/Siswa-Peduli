@@ -1,0 +1,101 @@
+<%- include('../partials/petugas-header', { pageTitle: 'Audit Log' }) %>
+
+<div class="breadcrumb">Ruang Petugas / Audit Log</div>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Audit log</h1>
+    <p class="page-subtitle">Riwayat aktivitas untuk pendataan yang transparan.</p>
+  </div>
+</div>
+
+<!-- Filter Pengguna & Jenis Aktivitas -->
+<div class="card" style="margin-bottom: 22px;">
+  <form action="/petugas/audit-log" method="GET" class="filter-bar">
+    <select name="user_id" class="filter-select">
+      <option value="">Semua pengguna</option>
+      <% usersList.forEach(u => { %>
+        <option value="<%= u.id %>" <%= String(filterUser) === String(u.id) ? 'selected' : '' %>>
+          <%= u.nama %> (<%= u.role %>)
+        </option>
+      <% }) %>
+    </select>
+
+    <select name="aksi" class="filter-select">
+      <option value="">Semua aktivitas</option>
+      <option value="login" <%= filterAksi === 'login' ? 'selected' : '' %>>Login</option>
+      <option value="lihat" <%= filterAksi === 'lihat' ? 'selected' : '' %>>Lihat pengajuan</option>
+      <option value="ubah" <%= filterAksi === 'ubah' ? 'selected' : '' %>>Ubah data / tindak lanjut</option>
+      <option value="ekspor" <%= filterAksi === 'ekspor' ? 'selected' : '' %>>Ekspor laporan</option>
+    </select>
+
+    <button type="submit" class="btn-primary">Filter</button>
+  </form>
+</div>
+
+<div style="margin-bottom: 12px;">
+  <strong style="font-size: 14px;"><%= totalItems %> aktivitas tercatat</strong>
+</div>
+
+<div class="card" style="padding: 0; overflow: hidden;">
+  <table class="data-table" style="margin-top: 0;">
+    <thead>
+      <tr>
+        <th>Pengguna</th>
+        <th>Aktivitas</th>
+        <th>ID pengajuan</th>
+        <th>Waktu</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (logs.length === 0) { %>
+        <tr>
+          <td colspan="4" style="text-align: center; color: #64748b; padding: 36px;">
+            Belum ada catatan aktivitas yang sesuai filter.
+          </td>
+        </tr>
+      <% } else { %>
+        <% logs.forEach(log => { %>
+          <tr>
+            <td>
+              <strong><%= log.nama %></strong>
+              <div style="font-size: 12px; color: #64748b; text-transform: capitalize;"><%= log.role %></div>
+            </td>
+            <td><%= labelMap.aksi[log.aksi] || log.aksi %></td>
+            <td>
+              <% if (log.pengajuan_id) { %>
+                <a href="/petugas/pengajuan/<%= log.pengajuan_id %>" style="color: #047878; font-weight: 600; text-decoration: none;">
+                  PD-2026-<%= String(log.pengajuan_id).padStart(3, '0') %>
+                </a>
+              <% } else { %>
+                <span style="color: #94a3b8;">&mdash;</span>
+              <% } %>
+            </td>
+            <td style="font-size: 12px; color: #64748b;">
+              <div><%= log.waktuFormatted.dateOnly %></div>
+              <div><%= log.waktuFormatted.timeOnly %></div>
+            </td>
+          </tr>
+        <% }) %>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<!-- Paginasi -->
+<div class="pagination-bar">
+  <span>
+    Menampilkan <%= totalItems === 0 ? 0 : (page - 1) * limit + 1 %>–<%= Math.min(page * limit, totalItems) %> dari <%= totalItems %> aktivitas
+  </span>
+
+  <div class="page-buttons">
+    <% if (page > 1) { %>
+      <a href="/petugas/audit-log?page=<%= page - 1 %>&user_id=<%= filterUser %>&aksi=<%= filterAksi %>" class="btn-outline" style="padding: 7px 14px; font-size: 12.5px;">Sebelumnya</a>
+    <% } %>
+    <span class="page-num-active"><%= page %></span>
+    <% if (page < totalPages) { %>
+      <a href="/petugas/audit-log?page=<%= page + 1 %>&user_id=<%= filterUser %>&aksi=<%= filterAksi %>" class="btn-outline" style="padding: 7px 14px; font-size: 12.5px;">Berikutnya</a>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/siswa-footer') %>

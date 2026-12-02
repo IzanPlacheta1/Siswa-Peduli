@@ -1,0 +1,252 @@
+<%- include('../partials/siswa-header', { pageTitle: 'Formulir Kondisi Siswa' }) %>
+
+<div class="breadcrumb">Ruang Siswa / Formulir Kondisi Siswa</div>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Formulir kondisi siswa</h1>
+    <p class="page-subtitle">Ceritakan kondisi saat ini agar sekolah dapat membantu.</p>
+  </div>
+</div>
+
+<div class="info-banner-mint">
+  <strong>Data untuk dukungan, bukan penilaian.</strong>
+  Jawab dengan jujur. Kamu boleh tidak menjawab bagian yang sensitif.
+</div>
+
+<% if (errors && errors.length > 0) { %>
+  <div class="alert-danger">
+    <ul style="margin-left: 18px;">
+      <% errors.forEach(err => { %>
+        <li><%= err %></li>
+      <% }) %>
+    </ul>
+  </div>
+<% } %>
+
+<form action="/siswa/formulir" method="POST" enctype="multipart/form-data">
+  <div class="form-layout">
+    <!-- Kolom Kiri: Form Utama -->
+    <div>
+      <div class="card">
+        <!-- Bagian 01 -->
+        <div class="section-block">
+          <div class="section-heading"><span>01</span> Tempat tinggal</div>
+          <p class="section-desc">Informasi tempat tinggal saat ini.</p>
+
+          <div class="field-group">
+            <label for="alamat">Alamat lengkap *</label>
+            <textarea id="alamat" name="alamat" rows="3" placeholder="Contoh: Jl. Melati No. 12, Sukamaju, Malang" required><%= pengajuan ? pengajuan.alamat : '' %></textarea>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="status_tinggal">Status tinggal *</label>
+              <select id="status_tinggal" name="status_tinggal" required>
+                <option value="bersama_orang_tua" <%= pengajuan && pengajuan.status_tinggal === 'bersama_orang_tua' ? 'selected' : '' %>>Bersama orang tua</option>
+                <option value="wali_keluarga" <%= pengajuan && pengajuan.status_tinggal === 'wali_keluarga' ? 'selected' : '' %>>Wali / keluarga</option>
+                <option value="kos" <%= pengajuan && pengajuan.status_tinggal === 'kos' ? 'selected' : '' %>>Kos / asrama</option>
+                <option value="lainnya" <%= pengajuan && pengajuan.status_tinggal === 'lainnya' ? 'selected' : '' %>>Lainnya</option>
+                <option value="tidak_ingin_menjawab" <%= pengajuan && pengajuan.status_tinggal === 'tidak_ingin_menjawab' ? 'selected' : '' %>>Tidak ingin menjawab</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="kondisi_hunian">Kondisi hunian *</label>
+              <% const skipHunian = pengajuan && pengajuan.kondisi_hunian === 'tidak_ingin_menjawab'; %>
+              <select id="kondisi_hunian" name="kondisi_hunian" <%= skipHunian ? 'disabled' : '' %>>
+                <option value="layak" <%= pengajuan && pengajuan.kondisi_hunian === 'layak' ? 'selected' : '' %>>Layak huni</option>
+                <option value="cukup" <%= pengajuan && pengajuan.kondisi_hunian === 'cukup' ? 'selected' : '' %>>Cukup layak</option>
+                <option value="perlu_perbaikan" <%= pengajuan && pengajuan.kondisi_hunian === 'perlu_perbaikan' ? 'selected' : '' %>>Perlu perbaikan</option>
+              </select>
+              <label class="checkbox-row">
+                <input type="checkbox" id="cb_hunian" name="tidak_jawab_hunian" <%= skipHunian ? 'checked' : '' %> />
+                Tidak ingin menjawab kondisi hunian
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bagian 02 -->
+        <div class="section-block">
+          <div class="section-heading"><span>02</span> Kondisi keluarga</div>
+          <p class="section-desc">Pilih kondisi yang paling sesuai.</p>
+
+          <div class="field-group">
+            <label for="kondisi_keluarga">Kondisi keluarga *</label>
+            <% const skipKeluarga = pengajuan && pengajuan.kondisi_keluarga === 'tidak_ingin_menjawab'; %>
+            <select id="kondisi_keluarga" name="kondisi_keluarga" <%= skipKeluarga ? 'disabled' : '' %>>
+              <option value="tinggal_dengan_orang_tua" <%= pengajuan && pengajuan.kondisi_keluarga === 'tinggal_dengan_orang_tua' ? 'selected' : '' %>>Tinggal bersama kedua orang tua</option>
+              <option value="salah_satu_orang_tua" <%= pengajuan && pengajuan.kondisi_keluarga === 'salah_satu_orang_tua' ? 'selected' : '' %>>Tinggal dengan salah satu orang tua</option>
+              <option value="wali_keluarga" <%= pengajuan && pengajuan.kondisi_keluarga === 'wali_keluarga' ? 'selected' : '' %>>Tinggal bersama wali / keluarga</option>
+              <option value="lainnya" <%= pengajuan && pengajuan.kondisi_keluarga === 'lainnya' ? 'selected' : '' %>>Lainnya</option>
+            </select>
+            <label class="checkbox-row">
+              <input type="checkbox" id="cb_keluarga" name="tidak_jawab_keluarga" <%= skipKeluarga ? 'checked' : '' %> />
+              Tidak ingin menjawab kondisi keluarga
+            </label>
+          </div>
+        </div>
+
+        <!-- Bagian 03 -->
+        <div class="section-block" style="margin-bottom: 10px;">
+          <div class="section-heading"><span>03</span> Kendala yang dihadapi</div>
+          <p class="section-desc">Opsional &middot; Ceritakan hanya jika kamu nyaman.</p>
+
+          <div class="field-group">
+            <label for="kendala">Ceritakan kendalamu</label>
+            <textarea id="kendala" name="kendala" rows="3" placeholder="Contoh: Saya membutuhkan bantuan biaya transportasi ke sekolah."><%= pengajuan && pengajuan.kendala ? pengajuan.kendala : '' %></textarea>
+            <label class="checkbox-row">
+              <input type="checkbox" id="cb_kendala" name="tidak_jawab_kendala" />
+              Tidak ingin menjawab kendala
+            </label>
+          </div>
+        </div>
+
+        <!-- Bagian Upload & Preview Foto -->
+        <div class="field-group" style="margin-top: 18px;">
+          <label for="foto">Foto pendukung (opsional &middot; JPG/PNG, maks. 2 MB)</label>
+          <input
+            type="file"
+            id="foto"
+            name="foto"
+            accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+            style="width: 100%; padding: 10px 12px; border: 1px dashed #cbd5e1; border-radius: 8px; background: #f8fafc; font-size: 13px; cursor: pointer;"
+          />
+
+          <!-- Pesan error validasi client-side untuk file -->
+          <div id="fotoError" style="display: none; margin-top: 8px; font-size: 12.5px; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; padding: 8px 12px; border-radius: 6px;"></div>
+
+          <!-- Kotak Preview Foto Baru yang Dipilih -->
+          <div id="newPreviewBox" style="display: none; margin-top: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span id="newPreviewMeta" style="font-size: 12px; font-weight: 600; color: #047878;"></span>
+              <button type="button" id="clearFotoBtn" style="background: none; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 10px; font-size: 11.5px; color: #475569; cursor: pointer; font-family: inherit;">
+                Hapus pilihan
+              </button>
+            </div>
+            <img id="newPreviewImg" src="" alt="Pratinjau foto baru" style="max-width: 100%; max-height: 240px; border-radius: 8px; border: 1px solid #e2e8f0; display: block;" />
+          </div>
+
+          <!-- Kotak Preview Foto Lama yang Sudah Tersimpan di Server -->
+          <% if (pengajuan && pengajuan.foto) { %>
+            <div id="savedPreviewBox" style="margin-top: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px;">
+                <span style="color: #475569; font-weight: 600;">Foto tersimpan saat ini</span>
+                <a href="/foto/<%= pengajuan.id %>" target="_blank" style="color: #047878; font-weight: 600; text-decoration: none;">Buka ukuran penuh</a>
+              </div>
+              <img src="/foto/<%= pengajuan.id %>" alt="Foto pendukung tersimpan" style="max-width: 100%; max-height: 220px; border-radius: 8px; border: 1px solid #e2e8f0; display: block;" />
+            </div>
+          <% } %>
+        </div>
+
+        <p style="font-size: 11.5px; color: #64748b; margin-top: 14px;">
+          * Wajib diisi, atau pilih "Tidak ingin menjawab" jika tersedia.
+        </p>
+      </div>
+
+      <div class="form-actions">
+        <a href="/siswa/dashboard" class="btn-outline">Batal</a>
+        <button type="submit" class="btn-primary">
+          <%= pengajuan ? 'Simpan perubahan' : 'Kirim formulir' %>
+        </button>
+      </div>
+    </div>
+
+    <!-- Kolom Kanan: Panduan & Privasi -->
+    <div>
+      <div class="card">
+        <h4 style="font-size: 15px; font-weight: 700;">Sebelum menyimpan</h4>
+        <ul class="step-guide-list">
+          <li><span>01</span> Periksa kembali alamatmu</li>
+          <li><span>02</span> Pilih kondisi yang sesuai</li>
+          <li><span>03</span> Simpan dan pantau status</li>
+        </ul>
+      </div>
+
+      <div class="side-card-navy">
+        <h4>Privasi tetap terjaga</h4>
+        <p>Informasi ini hanya dapat dilihat oleh petugas sekolah yang berwenang untuk membantu kebutuhanmu.</p>
+      </div>
+    </div>
+  </div>
+</form>
+
+<script>
+  function bindSkipCheckbox(checkboxId, targetId) {
+    const cb = document.getElementById(checkboxId);
+    const target = document.getElementById(targetId);
+    if (!cb || !target) return;
+    cb.addEventListener('change', () => {
+      target.disabled = cb.checked;
+    });
+  }
+
+  bindSkipCheckbox('cb_hunian', 'kondisi_hunian');
+  bindSkipCheckbox('cb_keluarga', 'kondisi_keluarga');
+  bindSkipCheckbox('cb_kendala', 'kendala');
+
+  // Logika Live Preview Foto
+  const fotoInput = document.getElementById('foto');
+  const fotoError = document.getElementById('fotoError');
+  const newPreviewBox = document.getElementById('newPreviewBox');
+  const newPreviewImg = document.getElementById('newPreviewImg');
+  const newPreviewMeta = document.getElementById('newPreviewMeta');
+  const clearFotoBtn = document.getElementById('clearFotoBtn');
+  const savedPreviewBox = document.getElementById('savedPreviewBox');
+
+  function resetNewPreview() {
+    fotoInput.value = '';
+    newPreviewImg.src = '';
+    newPreviewBox.style.display = 'none';
+    if (savedPreviewBox) {
+      savedPreviewBox.style.display = 'block';
+    }
+  }
+
+  fotoInput.addEventListener('change', function () {
+    fotoError.style.display = 'none';
+    fotoError.textContent = '';
+
+    const file = this.files && this.files[0];
+    if (!file) {
+      resetNewPreview();
+      return;
+    }
+
+    const allowedTypes = ['image/jpeg', 'image/png'];
+    const maxSizeBytes = 2 * 1024 * 1024; // 2 MB
+
+    if (!allowedTypes.includes(file.type)) {
+      fotoError.textContent = 'Format file tidak didukung. Harap pilih gambar JPG atau PNG.';
+      fotoError.style.display = 'block';
+      resetNewPreview();
+      return;
+    }
+
+    if (file.size > maxSizeBytes) {
+      fotoError.textContent = 'Ukuran foto melebihi batas maksimal 2 MB.';
+      fotoError.style.display = 'block';
+      resetNewPreview();
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      newPreviewImg.src = e.target.result;
+      const sizeKB = Math.round(file.size / 1024);
+      newPreviewMeta.textContent = `Pratinjau foto baru: ${file.name} (${sizeKB} KB)`;
+      newPreviewBox.style.display = 'block';
+      if (savedPreviewBox) {
+        savedPreviewBox.style.display = 'none';
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+
+  clearFotoBtn.addEventListener('click', () => {
+    fotoError.style.display = 'none';
+    resetNewPreview();
+  });
+</script>
+
+<%- include('../partials/siswa-footer') %>

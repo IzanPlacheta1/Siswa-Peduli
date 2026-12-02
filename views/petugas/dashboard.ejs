@@ -1,0 +1,147 @@
+<%- include('../partials/petugas-header', { pageTitle: 'Dashboard Petugas' }) %>
+
+<div class="breadcrumb">Ruang Petugas / Dashboard</div>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Ringkasan petugas</h1>
+    <p class="page-subtitle">Tinjau kondisi siswa dan pantau tindak lanjut sekolah.</p>
+  </div>
+</div>
+
+<% if (typeof saved !== 'undefined' && saved) { %>
+  <div class="info-banner-mint">
+    <strong>Tindak Lanjut Berhasil Diperbarui</strong>
+    Perubahan status, pesan siswa, dan catatan internal telah tersimpan dan tercatat di audit log
+  </div>
+<% } %>
+
+<!-- Banner Utama + Tombol Ekspor Excel -->
+<section class="hero-banner">
+  <div>
+    <h2>Selamat Datang, <%= user.nama %>!</h2>
+    <div style="font-size: 12px; color: #94a3b8; margin-top: 12px;">Pengajuan tercatat</div>
+    <div style="display: flex; align-items: baseline; gap: 18px; margin-top: 4px;">
+      <span style="font-size: 36px; font-weight: 700;"><%= totalPengajuan %></span>
+      <span style="font-size: 13px; color: #cbd5e1;">Tahun ajaran 2026/2027</span>
+    </div>
+  </div>
+
+  <a href="/petugas/export-excel" class="btn-outline" style="background: #ffffff; color: #0f294a; border: none; padding: 12px 22px;">
+    Ekspor Excel
+  </a>
+</section>
+
+<!-- 5 Kartu Jumlah Per Status -->
+<section class="stats-grid-5">
+  <div class="card">
+    <div class="stat-label">Belum Ditinjau</div>
+    <div class="stat-num-lg num-gray"><%= counts.belum_ditinjau %></div>
+  </div>
+  <div class="card">
+    <div class="stat-label">Perlu Komunikasi</div>
+    <div class="stat-num-lg num-amber"><%= counts.perlu_komunikasi %></div>
+  </div>
+  <div class="card">
+    <div class="stat-label">Dirujuk BK</div>
+    <div class="stat-num-lg num-purple"><%= counts.dirujuk_bk %></div>
+  </div>
+  <div class="card">
+    <div class="stat-label">Dalam Pendampingan</div>
+    <div class="stat-num-lg num-teal"><%= counts.dalam_pendampingan %></div>
+  </div>
+  <div class="card">
+    <div class="stat-label">Selesai</div>
+    <div class="stat-num-lg num-green"><%= counts.selesai %></div>
+  </div>
+</section>
+
+<!-- Distribusi & Kartu Perlu Perhatian -->
+<section class="dashboard-mid-grid">
+  <div class="card">
+    <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 4px;">Distribusi status pengajuan</h3>
+    <p style="font-size: 12px; color: #64748b; margin-bottom: 20px;">
+      <%= totalPengajuan %> pengajuan &middot; Diperbarui <%= todayStr %>
+    </p>
+
+    <%
+      const distList = [
+        { label: 'Belum Ditinjau', val: counts.belum_ditinjau, cls: 'fill-gray' },
+        { label: 'Perlu Komunikasi', val: counts.perlu_komunikasi, cls: 'fill-amber' },
+        { label: 'Dirujuk BK', val: counts.dirujuk_bk, cls: 'fill-purple' },
+        { label: 'Dalam Pendampingan', val: counts.dalam_pendampingan, cls: 'fill-teal' },
+        { label: 'Selesai', val: counts.selesai, cls: 'fill-green' }
+      ];
+    %>
+
+    <% distList.forEach(item => { 
+      const pct = totalPengajuan > 0 ? Math.round((item.val / totalPengajuan) * 100) : 0;
+    %>
+      <div class="dist-row">
+        <span><%= item.label %></span>
+        <div class="dist-track">
+          <div class="dist-fill <%= item.cls %>" style="width: <%= pct %>%;"></div>
+        </div>
+        <strong style="text-align: right; color: #0f294a;"><%= item.val %></strong>
+      </div>
+    <% }) %>
+  </div>
+
+  <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+    <div>
+      <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 14px;">Perlu perhatian</h3>
+      <div style="font-size: 28px; font-weight: 700; color: #0f294a; margin-bottom: 6px;">
+        <%= counts.belum_ditinjau %> pengajuan
+      </div>
+      <p style="font-size: 13px; color: #64748b; line-height: 1.55;">
+        belum ditinjau oleh petugas. Tinjau kondisi siswa untuk menentukan tindak lanjut yang sesuai.
+      </p>
+    </div>
+
+    <a href="/petugas/pengajuan?status=belum_ditinjau" class="btn-primary" style="width: 100%; margin-top: 20px;">
+      Buka daftar pengajuan
+    </a>
+  </div>
+</section>
+
+<!-- Tabel Pengajuan Terbaru -->
+<section class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center;">
+    <h3 style="font-size: 16px; font-weight: 700;">Pengajuan terbaru</h3>
+    <a href="/petugas/pengajuan" class="btn-outline" style="padding: 8px 16px; font-size: 12.5px;">Lihat semua</a>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Nama siswa</th>
+        <th>Kelas</th>
+        <th>Status</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (recentRows.length === 0) { %>
+        <tr>
+          <td colspan="4" style="text-align: center; color: #64748b; padding: 28px;">
+            Belum ada pengajuan siswa yang masuk.
+          </td>
+        </tr>
+      <% } else { %>
+        <% recentRows.forEach(item => { %>
+          <tr>
+            <td><strong><%= item.nama %></strong></td>
+            <td style="color: #64748b;"><%= item.kelas || '-' %></td>
+            <td><span class="badge-status <%= item.status %>"><%= labelMap.status[item.status] %></span></td>
+            <td>
+              <a href="/petugas/pengajuan/<%= item.id %>" class="btn-outline" style="padding: 7px 16px; font-size: 12.5px;">
+                Detail
+              </a>
+            </td>
+          </tr>
+        <% }) %>
+      <% } %>
+    </tbody>
+  </table>
+</section>
+
+<%- include('../partials/siswa-footer') %>

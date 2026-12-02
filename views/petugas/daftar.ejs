@@ -1,0 +1,99 @@
+<%- include('../partials/petugas-header', { pageTitle: 'Daftar Pengajuan' }) %>
+
+<div class="breadcrumb">Ruang Petugas / Daftar Pengajuan</div>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Daftar pengajuan</h1>
+    <p class="page-subtitle">Kelola pengajuan dan tentukan tindak lanjut yang tepat.</p>
+  </div>
+</div>
+
+<!-- Filter & Pencarian -->
+<div class="card" style="margin-bottom: 22px;">
+  <form action="/petugas/pengajuan" method="GET" class="filter-bar">
+    <input
+      type="text"
+      name="q"
+      value="<%= search %>"
+      class="search-input"
+      placeholder="Cari nama, username, atau kelas"
+    />
+
+    <select name="status" class="filter-select">
+      <option value="">Semua status</option>
+      <option value="belum_ditinjau" <%= statusFilter === 'belum_ditinjau' ? 'selected' : '' %>>Belum Ditinjau</option>
+      <option value="perlu_komunikasi" <%= statusFilter === 'perlu_komunikasi' ? 'selected' : '' %>>Perlu Komunikasi</option>
+      <option value="dirujuk_bk" <%= statusFilter === 'dirujuk_bk' ? 'selected' : '' %>>Dirujuk BK</option>
+      <option value="dalam_pendampingan" <%= statusFilter === 'dalam_pendampingan' ? 'selected' : '' %>>Dalam Pendampingan</option>
+      <option value="selesai" <%= statusFilter === 'selesai' ? 'selected' : '' %>>Selesai</option>
+    </select>
+
+    <button type="submit" class="btn-primary">Terapkan</button>
+  </form>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+  <strong style="font-size: 14px;"><%= totalItems %> pengajuan</strong>
+  <span style="font-size: 12px; color: #64748b;">Terbaru terlebih dahulu</span>
+</div>
+
+<div class="card" style="padding: 0; overflow: hidden;">
+  <table class="data-table" style="margin-top: 0;">
+    <thead>
+      <tr>
+        <th>Nama siswa</th>
+        <th>Username</th>
+        <th>Kelas</th>
+        <th>Status</th>
+        <th>Diperbarui</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (list.length === 0) { %>
+        <tr>
+          <td colspan="6" style="text-align: center; color: #64748b; padding: 36px;">
+            Tidak ada pengajuan yang sesuai dengan filter pencarian.
+          </td>
+        </tr>
+      <% } else { %>
+        <% list.forEach(item => { %>
+          <tr>
+            <td><strong><%= item.nama %></strong></td>
+            <td style="color: #64748b;"><%= item.username %></td>
+            <td style="color: #64748b;"><%= item.kelas || '-' %></td>
+            <td><span class="badge-status <%= item.status %>"><%= labelMap.status[item.status] %></span></td>
+            <td style="font-size: 12px; color: #64748b;">
+              <div><%= item.waktu.dateOnly %></div>
+              <div><%= item.waktu.timeOnly %></div>
+            </td>
+            <td>
+              <a href="/petugas/pengajuan/<%= item.id %>" class="btn-outline" style="padding: 7px 16px; font-size: 12.5px;">
+                Detail
+              </a>
+            </td>
+          </tr>
+        <% }) %>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<!-- Paginasi -->
+<div class="pagination-bar">
+  <span>
+    Menampilkan <%= totalItems === 0 ? 0 : (page - 1) * limit + 1 %>–<%= Math.min(page * limit, totalItems) %> dari <%= totalItems %> pengajuan
+  </span>
+
+  <div class="page-buttons">
+    <% if (page > 1) { %>
+      <a href="/petugas/pengajuan?page=<%= page - 1 %>&q=<%= encodeURIComponent(search) %>&status=<%= statusFilter %>" class="btn-outline" style="padding: 7px 14px; font-size: 12.5px;">Sebelumnya</a>
+    <% } %>
+    <span class="page-num-active"><%= page %></span>
+    <% if (page < totalPages) { %>
+      <a href="/petugas/pengajuan?page=<%= page + 1 %>&q=<%= encodeURIComponent(search) %>&status=<%= statusFilter %>" class="btn-outline" style="padding: 7px 14px; font-size: 12.5px;">Berikutnya</a>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/siswa-footer') %>

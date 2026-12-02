@@ -1,0 +1,109 @@
+<%- include('../partials/siswa-header', { pageTitle: 'Status Pengajuan' }) %>
+
+<div class="breadcrumb">Ruang Siswa / Status Pengajuan</div>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Status pengajuan</h1>
+    <p class="page-subtitle">Ikuti perkembangan pengajuan dan pesan dari petugas.</p>
+  </div>
+  <p style="font-size: 12.5px; color: #64748b; max-width: 310px; text-align: right;">
+    Pesan ini dapat kamu lihat. Hubungi petugas melalui pertemuan di sekolah jika perlu penjelasan.
+  </p>
+</div>
+
+<% if (saved) { %>
+  <div class="info-banner-mint">
+    <strong>Data berhasil disimpan.</strong>
+    Terima kasih telah menyampaikan kondisimu. Petugas sekolah akan segera meninjau pengajuanmu.
+  </div>
+<% } %>
+
+<% if (!pengajuan) { %>
+  <div class="card" style="text-align: center; padding: 48px 24px;">
+    <h3 style="font-size: 18px; margin-bottom: 8px;">Belum ada pengajuan tercatat</h3>
+    <p style="font-size: 13.5px; color: #64748b; margin-bottom: 20px;">
+      Silakan isi formulir kondisi siswa terlebih dahulu agar petugas dapat menindaklanjuti.
+    </p>
+    <a href="/siswa/formulir" class="btn-primary">Isi formulir sekarang</a>
+  </div>
+<% } else { %>
+  <!-- Kartu Header Pengajuan -->
+  <div class="card" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px;">
+    <div>
+      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 10px;">
+        Pengajuan #PD-2026-<%= String(pengajuan.id).padStart(3, '0') %>
+      </h2>
+      <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+        <span class="badge-status <%= pengajuan.status %>"><%= statusInfo.label %></span>
+        <span style="font-size: 12.5px; color: #64748b;">Diperbarui <%= waktuInfo.full %></span>
+      </div>
+    </div>
+    <a href="/siswa/formulir" class="btn-outline">Edit formulir</a>
+  </div>
+
+  <!-- Grid Timeline & Pesan Petugas -->
+  <div class="status-grid">
+    <!-- Kiri: Perkembangan 5 Langkah -->
+    <div class="card">
+      <h3 style="font-size: 16px; font-weight: 700;">Perkembangan pengajuan</h3>
+
+      <div class="timeline">
+        <%
+          const steps = [
+            { key: 'belum_ditinjau', num: 1 },
+            { key: 'perlu_komunikasi', num: 2 },
+            { key: 'dirujuk_bk', num: 3 },
+            { key: 'dalam_pendampingan', num: 4 },
+            { key: 'selesai', num: 5 }
+          ];
+          const currentStep = statusInfo.step;
+        %>
+
+        <% steps.forEach(item => { 
+          const meta = statusMeta[item.key];
+          const isDone = item.num < currentStep;
+          const isCurrent = item.num === currentStep;
+        %>
+          <div class="timeline-item <%= isDone ? 'done' : '' %> <%= isCurrent ? 'current' : '' %>">
+            <div class="step-circle">
+              <% if (isDone) { %>&#10003;<% } else { %><%= item.num %><% } %>
+            </div>
+            <div>
+              <div class="timeline-title"><%= meta.label %></div>
+              <div class="timeline-meta">
+                <%= (isDone || isCurrent) ? waktuInfo.full : 'Belum dimulai' %>
+              </div>
+              <div class="timeline-desc"><%= meta.stepDesc %></div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+
+    <!-- Kanan: Pesan untuk kamu (HANYA pesan_siswa, BUKAN catatan_internal) -->
+    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; min-height: 260px;">
+      <div>
+        <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 6px;">Pesan untuk kamu</h3>
+        <div style="font-size: 12.5px; font-weight: 600; color: #047878; margin-bottom: 16px;">
+          Petugas Sekolah / BK
+        </div>
+
+        <% if (pengajuan.pesan_siswa && pengajuan.pesan_siswa.trim() !== '') { %>
+          <p style="font-size: 14px; line-height: 1.65; color: #1e293b; white-space: pre-line;">
+            <%= pengajuan.pesan_siswa %>
+          </p>
+        <% } else { %>
+          <p style="font-size: 13.5px; line-height: 1.6; color: #64748b;">
+            Belum ada pesan tindak lanjut dari petugas. Kami akan mengabari kamu di halaman ini setelah pengajuanmu ditinjau.
+          </p>
+        <% } %>
+      </div>
+
+      <div style="font-size: 11.5px; color: #94a3b8; margin-top: 24px;">
+        <%= waktuInfo.dateOnly %> &middot; <%= waktuInfo.timeOnly %>
+      </div>
+    </div>
+  </div>
+<% } %>
+
+<%- include('../partials/siswa-footer') %>

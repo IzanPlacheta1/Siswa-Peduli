@@ -1,0 +1,83 @@
+<%- include('../partials/siswa-header', { pageTitle: 'Dashboard Siswa' }) %>
+
+<div class="breadcrumb">Ruang Siswa / Dashboard</div>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Ringkasan siswa</h1>
+    <p class="page-subtitle">Pantau pendataan dan dukunganmu dalam satu tempat.</p>
+  </div>
+</div>
+
+<section class="hero-banner">
+  <div>
+    <h2>Selamat Datang, <%= user.nama %>!</h2>
+    <p>Sekolah siap mendengar dan mendukungmu. Lengkapi data sesuai kondisi yang kamu alami.</p>
+    <a href="/siswa/formulir" class="btn-primary">
+      <%= pengajuan ? 'Ubah formulir' : 'Isi formulir sekarang' %>
+    </a>
+  </div>
+  <svg class="shield-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+    <path d="m9 12 2 2 4-4"/>
+  </svg>
+</section>
+
+<section class="stats-grid">
+  <div class="card">
+    <div class="stat-label">Pengajuan tercatat</div>
+    <div class="stat-value"><%= pengajuan ? '1' : '0' %></div>
+    <div class="stat-foot"><%= pengajuan ? 'Data kondisi telah tersimpan' : 'Belum ada data kondisi' %></div>
+  </div>
+
+  <div class="card">
+    <div class="stat-label">Status saat ini</div>
+    <div class="stat-value teal"><%= pengajuan ? statusInfo.label : 'Belum Mengisi' %></div>
+    <div class="stat-foot"><%= pengajuan ? statusInfo.shortDesc : 'Silakan isi formulir terlebih dahulu' %></div>
+  </div>
+
+  <div class="card">
+    <div class="stat-label">Pembaruan terakhir</div>
+    <div class="stat-value"><%= pengajuan ? waktuInfo.dateOnly : '-' %></div>
+    <div class="stat-foot"><%= pengajuan ? `${waktuInfo.timeOnly} · oleh petugas / sistem` : 'Belum ada aktivitas' %></div>
+  </div>
+</section>
+
+<section class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;">
+    <div>
+      <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 4px;">Perkembangan pengajuan</h3>
+      <% if (pengajuan) { %>
+        <p style="font-size: 12.5px; color: #64748b; margin-bottom: 14px;">
+          Pengajuan #PD-2026-<%= String(pengajuan.id).padStart(3, '0') %> &middot; Tahun ajaran 2026/2027
+        </p>
+        <span class="badge-status <%= pengajuan.status %>"><%= statusInfo.label %></span>
+      <% } else { %>
+        <p style="font-size: 13px; color: #64748b; margin-top: 8px;">
+          Kamu belum mengirimkan formulir kondisi siswa. Klik tombol di atas untuk mulai mengisi.
+        </p>
+      <% } %>
+    </div>
+
+    <% if (pengajuan) { %>
+      <a href="/siswa/status" class="btn-outline">Lihat status</a>
+    <% } %>
+  </div>
+
+  <% if (pengajuan) { %>
+    <p style="font-size: 12.5px; color: #64748b; margin-top: 16px;">
+      Langkah <%= statusInfo.step %> dari 5 &middot; <%= statusInfo.shortDesc %>
+    </p>
+    <div class="progress-track">
+      <div class="progress-fill" style="width: <%= statusInfo.percent %>%;"></div>
+    </div>
+  <% } %>
+</section>
+
+<div class="footer-note">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+  </svg>
+  <span>Kamu boleh memilih untuk tidak menjawab pertanyaan yang terasa sensitif.</span>
+</div>
+
+<%- include('../partials/siswa-footer') %>
